@@ -1,44 +1,16 @@
-export async function handler(event) {
+exports.handler = async (event) => {
   const token = process.env.FOOTBALL_DATA_TOKEN;
-
   if (!token) {
-    return {
-      statusCode: 500,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: "Falta FOOTBALL_DATA_TOKEN en Netlify" }),
-    };
+    return { statusCode: 500, body: JSON.stringify({ error: "Falta token" }) };
   }
-
-  const params = event.queryStringParameters || {};
-  const dateFrom = params.dateFrom || "";
-  const dateTo = params.dateTo || "";
-  const competitions = params.competitions || "";
-
-  const url = new URL("https://api.football-data.org/v4/matches");
+  const { competition, dateFrom, dateTo } = event.queryStringParameters || {};
+  const url = new URL(`https://api.football-data.org/v4/competitions/${encodeURIComponent(competition || "PD")}/matches`);
   if (dateFrom) url.searchParams.set("dateFrom", dateFrom);
   if (dateTo) url.searchParams.set("dateTo", dateTo);
-  if (competitions) url.searchParams.set("competitions", competitions);
-
   try {
-    const res = await fetch(url.toString(), {
-      headers: { "X-Auth-Token": token },
-    });
-
-    const text = await res.text();
-
-    return {
-      statusCode: res.status,
-      headers: {
-        "Content-Type": "application/json",
-        "Access-Control-Allow-Origin": "*",
-      },
-      body: text,
-    };
+    const res = await fetch(url.toString(), { headers: { "X-Auth-Token": token } });
+    return { statusCode: res.status, body: await res.text() };
   } catch (err) {
-    return {
-      statusCode: 502,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: "Error conectando con Football-Data.org" }),
-    };
+    return { statusCode: 502, body: JSON.stringify({ error: "Error" }) };
   }
-}
+};
