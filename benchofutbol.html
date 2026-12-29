@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Fútbol & Bankroll</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#d8dde3" />
+  <style>
+    :root {
+      --bg: #d8dde3;
+      --card: #ffffff;
+      --txt: #1f2937;
+      --muted: #6b7280;
+      --bdr: #cbd5e1;
+      --green: #16a34a;
+      --yellow: #eab308;
+      --red: #dc2626;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--txt);
+      padding: 14px;
+      font-size: 15px;
+    }
+    h1 {
+      font-size: 1.3rem;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #0f172a;
+    }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      background: #e9edf2;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--bdr);
+    }
+    .status {
+      font-size: 0.84rem;
+      color: #475569;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input, select, button {
+      background: var(--card);
+      color: var(--txt);
+      border: 1px solid var(--bdr);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.92rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    button:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+    .btn-primary {
+      background: var(--blue);
+      border-color: #1d4ed8;
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(37,99,235,0.28);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: #e9edf2;
+      border: 1px solid var(--bdr);
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: 600;
+      color: #334155;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .tab.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--bdr);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    .risk-bar {
+      height: 8px;
+      width: 100%;
+    }
+    .risk-green { background: linear-gradient(90deg, #16a34a, #22c55e); }
+    .risk-yellow { background: linear-gradient(90deg, #ca8a04, #facc15); }
+    .risk-red { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+    .card-body {
+      padding: 12px 14px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .liga {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .badge {
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .b-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .b-yellow { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .b-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .teams {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 8px 0;
+      color: #0f172a;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: #475569;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .odd-input {
+      width: 68px;
+      padding: 4px 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    .rec-box {
+      position: relative;
+      background: #fffdf7;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 0.9rem;
+      color: #1e293b;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      margin-bottom: 12px;
+    }
+    .star-tl, .star-tr, .star-bl, .star-br {
+      position: absolute;
+      font-size: 0.78rem;
+      line-height: 1;
+      opacity: 0.9;
+    }
+    .star-tl { top: 5px; left: 6px; }
+    .star-tr { top: 5px; right: 6px; }
+    .star-bl { bottom: 5px; left: 6px; }
+    .star-br { bottom: 5px; right: 6px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-act {
+      flex: 1;
+      min-width: 95px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      box-shadow: 0 2px 0 #cbd5e1;
+    }
+    .btn-fav.active {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #854d0e;
+      box-shadow: 0 2px 0 #eab308;
+    }
+    .btn-win {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+      box-shadow: 0 2px 0 #86efac;
+    }
+    .btn-loss {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+      box-shadow: 0 2px 0 #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <h1>⚽ Radar Fútbol &amp; Bankroll</h1>
+
+  <div class="stats-bar" id="statsBar"></div>
+  <div class="status" id="statusMsg">Listo. Pulsa Conectar/Cargar para traer los partidos.</div>
+
+  <div class="row">
+    <input id="apiToken" type="password" placeholder="Tu API Key" style="width:140px" />
+    <input id="baseStake" type="number" value="10" min="1" step="1" title="Apuesta base (€)" style="width:70px" />
+    <select id="ligaFilter">
+      <option value="ALL">Todas las ligas</option>
+      <option value="PD">LaLiga (PD)</option>
+      <option value="SD">Segunda (SD)</option>
+      <option value="PL">Premier League (PL)</option>
+      <option value="ELC">Championship (ELC)</option>
+      <option value="SA">Serie A (SA)</option>
+    </select>
+    <select id="daysRange">
+      <option value="2" selected>Hoy y mañana</option>
+      <option value="1">Solo hoy</option>
+      <option value="7">Próximos 7 días</option>
+    </select>
+    <input id="minOdd" type="number" value="1.0" step="0.1" min="1" title="Cuota mínima" style="width:70px" />
+    <button id="btnLoad" class="btn-primary">🔄 Conectar/Cargar</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="partidos">📋 Partidos</div>
+    <div class="tab" data-tab="favoritos">⭐ Favoritos</div>
+    <div class="tab" data-tab="historial">📊 Historial</div>
+  </div>
+
+  <div id="content" class="grid"></div>
+
+  <script>
+    const DEFAULT_TOKEN = 'fb7917a9ed984a0db2b2818735d50363';
+    const STORAGE = { token: 'rf_token_v2', favs: 'rf_favs_v1', hist: 'rf_hist_v1' };
+    let currentTab = 'partidos';
+    let matches = [];
+
+    document.getElementById('apiToken').value = localStorage.getItem(STORAGE.token) || DEFAULT_TOKEN;
+    const getFavs = () => JSON.parse(localStorage.getItem(STORAGE.favs) || '[]');
+    const setFavs = (v) => localStorage.setItem(STORAGE.favs, JSON.stringify(v));
+    const getHist = () => JSON.parse(localStorage.getItem(STORAGE.hist) || '[]');
+    const setHist = (v) => localStorage.setItem(STORAGE.hist, JSON.stringify(v));
+
+    function fmtDate(d) {
+      return d.toISOString().slice(0, 10);
+    }
+
+    function calcStake(base, prob, odd) {
+      const ev = (prob * odd) - 1;
+      let mult = 1, tag = 'ESTÁNDAR', barCls = 'risk-yellow', badgeCls = 'b-yellow';
+      if (ev >= 0.15 && odd <= 2.4) {
+        mult = 1.5; tag = 'ALTO VALOR'; barCls = 'risk-green'; badgeCls = 'b-green';
+      } else if (ev >= 0.05) {
+        mult = 1.2; tag = 'VALOR'; barCls = 'risk-green'; badgeCls = 'b-green';
+      } else if (odd >= 2.2 && ev < 0.02) {
+        mult = 0.5; tag = 'ALTO RIESGO'; barCls = 'risk-red'; badgeCls = 'b-red';
+      } else if (ev < 0) {
+        mult = 0.5; tag = 'RIESGO'; barCls = 'risk-red'; badgeCls = 'b-red';
+      }
+      const stake = Math.max(1, Math.round(base * mult * 2) / 2);
+      return { stake, ev, tag, barCls, badgeCls };
+    }
+
+    function demoMatches() {
+      return [
+        { id:'1', code:'PD', liga:'Primera División', fecha:'Demo', local:'Atlético Madrid', visita:'Athletic Club', prob:0.62, odd:1.85, mercado:'1X2 Local / +1.5 goles', patron:'Local fuerte en casa; ambos marcan en 3/5 recientes.' },
+        { id:'2', code:'PL', liga:'Premier League', fecha:'Demo', local:'Arsenal', visita:'Brighton', prob:0.58, odd:2.10, mercado:'Ambos marcan', patron:'Ritmo alto y córners elevados en duelos directos.' },
+        { id:'3', code:'SA', liga:'Serie A', fecha:'Demo', local:'Inter', visita:'Roma', prob:0.42, odd:2.35, mercado:'Doble op. / Menos tarjetas', patron:'Partido cerrado; cautela con cuota alta.' },
+        { id:'4', code:'ELC', liga:'Championship', fecha:'Demo', local:'Leeds', visita:'Sunderland', prob:0.55, odd:1.95, mercado:'+2.5 goles', patron:'Media goleadora alta en últimos 6 partidos.' }
+      ];
+    }
+
+    async function loadMatches() {
+      const token = document.getElementById('apiToken').value.trim();
+      localStorage.setItem(STORAGE.token, token);
+      const code = document.getElementById('ligaFilter').value;
+      const days = parseInt(document.getElementById('daysRange').value, 10) || 2;
+      const statusEl = document.getElementById('statusMsg');
+
+      if (!token) {
+        matches = demoMatches();
+        statusEl.textContent = 'Sin API Key: mostrando partidos de ejemplo.';
+        render();
+        return;
+      }
+
+      const now = new Date();
+      const dateFrom = fmtDate(now);
+      const end = new Date(now);
+      end.setDate(end.getDate() + (days - 1));
+      const dateTo = fmtDate(end);
+
+      const targets = code === 'ALL' ? ['PD', 'SD', 'PL', 'ELC', 'SA'] : [code];
+      let fetched = [];
+      let errors = [];
+      const PROXY_URL = 'https://corsproxy.io/?url=';
+
+      statusEl.textContent = `Consultando del ${dateFrom} al ${dateTo}...`;
+
+      for (const c of targets) {
+        const targetUrl = `https://api.football-data.org/v4/competitions/${c}/matches?dateFrom=${dateFrom}&dateTo=${dateTo}`;
+        try {
+          const res = await fetch(PROXY_URL + encodeURIComponent(targetUrl), {
+            headers: { 'X-Auth-Token': token }
+          });
+          if (!res.ok) {
+            errors.push(`${c} (${res.status})`);
+            continue;
+          }
+          const data = await res.json();
+          (data.matches || []).forEach(m => {
+            const dt = new Date(m.utcDate);
+            fetched.push({
+              id: String(m.id),
+              code: c,
+              liga: m.competition?.name || c,
+              fecha: dt.toLocaleString('es-ES', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
+              local: m.homeTeam.name,
+              visita: m.awayTeam.name,
+              prob: 0.54,
+              odd: 2.00,
+              mercado: '1X2 / Revisar cuota',
+              patron: `Estado: ${m.status}. Ajusta la cuota real arriba para recalcular valor e importe.`
+            });
+          });
+        } catch (err) {
+          errors.push(`${c} (red/CORS)`);
+        }
+      }
+
+      if (fetched.length) {
+        matches = fetched;
+        statusEl.textContent = `Cargados ${fetched.length} partidos (${dateFrom} → ${dateTo}).` + (errors.length ? ` Sin acceso en: ${errors.join(', ')}.` : '');
+      } else {
+        matches = demoMatches();
+        statusEl.textContent = errors.length
+          ? `No hay partidos en esas fechas o el acceso falló (${errors.join(', ')}). Prueba "Próximos 7 días". Mostrando demo.`
+          : 'No hay partidos programados para esas fechas. Prueba "Próximos 7 días".';
+      }
+      render();
+    }
+
+    function updateOdd(id, val) {
+      const m = matches.find(x => x.id === id);
+      if (m) {
+        m.odd = parseFloat(val) || 1.01;
+        render();
+      }
+    }
+
+    function toggleFav(id) {
+      const favs = getFavs();
+      const idx = favs.indexOf(id);
+      if (idx >= 0) favs.splice(idx, 1); else favs.push(id);
+      setFavs(favs);
+      render();
+    }
+
+    function addHist(id, stake, result) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      const h = getHist();
+      const pnl = result === 'WIN' ? +(stake * (m.odd - 1)).toFixed(2) : -stake;
+      h.unshift({ id: Date.now(), match: `${m.local} vs ${m.visita}`, liga: m.code, odd: m.odd, stake, result, pnl });
+      setHist(h);
+      render();
+    }
+
+    function renderStats() {
+      const h = getHist();
+      const wins = h.filter(x => x.result === 'WIN').length;
+      const total = h.length;
+      const pnl = h.reduce((a, b) => a + b.pnl, 0).toFixed(2);
+      const pct = total ? Math.round((wins / total) * 100) : 0;
+      document.getElementById('statsBar').innerHTML = `
+        <span>📈 Historial: <b>${wins}/${total}</b> (${pct}%)</span>
+        <span>💰 Balance: <b style="color:${pnl >= 0 ? '#16a34a' : '#dc2626'}">${pnl >= 0 ? '+' : ''}${pnl}€</b></span>
+      `;
+    }
+
+    function render() {
+      renderStats();
+      const box = document.getElementById('content');
+      const base = parseFloat(document.getElementById('baseStake').value) || 10;
+      const codeFilter = document.getElementById('ligaFilter').value;
+      const minOdd = parseFloat(document.getElementById('minOdd').value) || 1;
+      const favs = getFavs();
+
+      if (currentTab === 'historial') {
+        const h = getHist();
+        box.innerHTML = h.length ? h.map(x => `
+          <div class="card">
+            <div class="risk-bar ${x.result==='WIN' ? 'risk-green' : 'risk-red'}"></div>
+            <div class="card-body">
+              <div class="top">
+                <b>${x.match}</b>
+                <span class="badge ${x.result==='WIN' ? 'b-green' : 'b-red'}">${x.result==='WIN' ? '✅ ACIERTO' : '❌ FALLO'}</span>
+              </div>
+              <div class="meta" style="margin-top:6px;margin-bottom:0">
+                <span>${x.liga}</span>
+                <span>Cuota ${x.odd}</span>
+                <span>Stake ${x.stake}€</span>
+                <span>PnL <b>${x.pnl>=0?'+':''}${x.pnl}€</b></span>
+              </div>
+            </div>
+          </div>
+        `).join('') : '<div class="card"><div class="card-body">Sin jugadas registradas todavía.</div></div>';
+        return;
+      }
+
+      let list = matches
+        .filter(m => codeFilter === 'ALL' || m.code === codeFilter)
+        .filter(m => m.odd >= minOdd)
+        .sort((a, b) => b.prob - a.prob);
+
+      if (currentTab === 'favoritos') list = list.filter(m => favs.includes(m.id));
+
+      box.innerHTML = list.length ? list.map(m => {
+        const c = calcStake(base, m.prob, m.odd);
+        const isFav = favs.includes(m.id);
+        return `
+          <div class="card">
+            <div class="risk-bar ${c.barCls}"></div>
+            <div class="card-body">
+              <div class="top">
+                <span class="liga">${m.liga} · ${m.fecha} · Prob ${(m.prob*100).toFixed(0)}%</span>
+                <span class="badge ${c.badgeCls}">${c.tag} · ${c.stake}€</span>
+              </div>
+              <div class="teams">${m.local} vs ${m.visita}</div>
+              <div class="meta">
+                <span>Cuota: <input class="odd-input" type="number" step="0.05" min="1.01" value="${m.odd}" onchange="updateOdd('${m.id}', this.value)" /></span>
+                <span>Mercado: <b>${m.mercado}</b></span>
+                <span>EV: <b>${(c.ev*100).toFixed(1)}%</b></span>
+              </div>
+              <div class="rec-box">
+                <span class="star-tl">⭐</span>
+                <span class="star-tr">⭐</span>
+                <span class="star-bl">⭐</span>
+                <span class="star-br">⭐</span>
+                <b>Recomendación:</b> ${m.patron}
+              </div>
+              <div class="actions">
+                <button class="btn-act btn-fav ${isFav ? 'active' : ''}" onclick="toggleFav('${m.id}')">${isFav ? '⭐ Favorito' : '☆ Favorito'}</button>
+                <button class="btn-act btn-win" onclick="addHist('${m.id}', ${c.stake}, 'WIN')">✅ Acierto</button>
+                <button class="btn-act btn-loss" onclick="addHist('${m.id}', ${c.stake}, 'LOSS')">❌ Fallo</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="card"><div class="card-body">No hay partidos con ese filtro.</div></div>';
+    }
+
+    document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      currentTab = t.dataset.tab;
+      render();
+    });
+
+    document.getElementById('btnLoad').onclick = loadMatches;
+    ['baseStake','ligaFilter','minOdd'].forEach(id => document.getElementById(id).oninput = render);
+
+    matches = demoMatches();
+    render();
+  </script>
+</body>
+</html>
