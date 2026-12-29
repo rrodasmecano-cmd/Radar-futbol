@@ -235,7 +235,6 @@
   <div class="status" id="statusMsg">Listo. Pulsa Conectar/Cargar para traer los partidos.</div>
 
   <div class="row">
-    <input id="apiToken" type="password" placeholder="Tu API Key" style="width:140px" />
     <input id="baseStake" type="number" value="10" min="1" step="1" title="Apuesta base (€)" style="width:70px" />
     <select id="ligaFilter">
       <option value="ALL">Todas las ligas</option>
@@ -263,12 +262,10 @@
   <div id="content" class="grid"></div>
 
   <script>
-    const DEFAULT_TOKEN = 'fb7917a9ed984a0db2b2818735d50363';
-    const STORAGE = { token: 'rf_token_v2', favs: 'rf_favs_v1', hist: 'rf_hist_v1' };
+    const STORAGE = { favs: 'rf_favs_v1', hist: 'rf_hist_v1' };
     let currentTab = 'partidos';
     let matches = [];
 
-    document.getElementById('apiToken').value = localStorage.getItem(STORAGE.token) || DEFAULT_TOKEN;
     const getFavs = () => JSON.parse(localStorage.getItem(STORAGE.favs) || '[]');
     const setFavs = (v) => localStorage.setItem(STORAGE.favs, JSON.stringify(v));
     const getHist = () => JSON.parse(localStorage.getItem(STORAGE.hist) || '[]');
@@ -304,18 +301,9 @@
     }
 
     async function loadMatches() {
-      const token = document.getElementById('apiToken').value.trim();
-      localStorage.setItem(STORAGE.token, token);
       const code = document.getElementById('ligaFilter').value;
       const days = parseInt(document.getElementById('daysRange').value, 10) || 2;
       const statusEl = document.getElementById('statusMsg');
-
-      if (!token) {
-        matches = demoMatches();
-        statusEl.textContent = 'Sin API Key: mostrando partidos de ejemplo.';
-        render();
-        return;
-      }
 
       const now = new Date();
       const dateFrom = fmtDate(now);
@@ -326,16 +314,13 @@
       const targets = code === 'ALL' ? ['PD', 'SD', 'PL', 'ELC', 'SA'] : [code];
       let fetched = [];
       let errors = [];
-      const PROXY_URL = 'https://corsproxy.io/?url=';
 
       statusEl.textContent = `Consultando del ${dateFrom} al ${dateTo}...`;
 
       for (const c of targets) {
-        const targetUrl = `https://api.football-data.org/v4/competitions/${c}/matches?dateFrom=${dateFrom}&dateTo=${dateTo}`;
+        const targetUrl = `/.netlify/functions/matches?competitive=${encodeURIComponent(c)}&competition=${encodeURIComponent(c)}&dateFrom=${dateFrom}&dateTo=${dateTo}`;
         try {
-          const res = await fetch(PROXY_URL + encodeURIComponent(targetUrl), {
-            headers: { 'X-Auth-Token': token }
-          });
+          const res = await fetch(targetUrl);
           if (!res.ok) {
             errors.push(`${c} (${res.status})`);
             continue;
@@ -348,8 +333,8 @@
               code: c,
               liga: m.competition?.name || c,
               fecha: dt.toLocaleString('es-ES', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
-              local: m.homeTeam.name,
-              visita: m.awayTeam.name,
+              local: m.homeTeam?.name || 'Local',
+              visita: m.awayTeam?.name || 'Visitante',
               prob: 0.54,
               odd: 2.00,
               mercado: '1X2 / Revisar cuota',
@@ -357,7 +342,7 @@
             });
           });
         } catch (err) {
-          errors.push(`${c} (red/CORS)`);
+          errors.push(`${c} (red)`);
         }
       }
 
@@ -367,8 +352,8 @@
       } else {
         matches = demoMatches();
         statusEl.textContent = errors.length
-          ? `No hay partidos en esas fechas o el acceso falló (${errors.join(', ')}). Prueba "Próximos 7 días". Mostrando demo.`
-          : 'No hay partidos programados para esas fechas. Prueba "Próximos 7 días".';
+          ? `Error consultando API (${errors.join(', ')}). Mostrando demo.`
+          : 'No hay partidos programados para esas fechas. Mostrando demo.';
       }
       render();
     }
@@ -491,7 +476,7 @@
     });
 
     document.getElementById('btnLoad').onclick = loadMatches;
-    ['baseStake','ligaFilter','minOdd'].forEach(id => document.getElementById(id).oninput = render);
+    ['baseStake','ligaFilter','minOdd'].forEach(id => document.getElementById(id).onchange = render);
 
     matches = demoMatches();
     render();
